@@ -94,7 +94,7 @@ services:
     container_name: zero_trust_ollama
     profiles: [base]
     environment:
-      OLLAMA_MODELS: "llama3.2 nomic-embed-text"
+      PULL_MODELS: "llama3.2 nomic-embed-text"
     ports:
       - "11434:11434"
     volumes:
@@ -110,7 +110,7 @@ services:
       resources:
         limits:
           cpus: "3.0"
-          memory: 4G
+          memory: 6G
         reservations:
           memory: 512M
     healthcheck:

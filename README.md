@@ -63,7 +63,7 @@ The labs walk students and engineers through these ideas in a concrete way:
 - how dynamic database credentials remove the static password problem
 - how proactive renewal improves resilience
 - how Vault Agent moves credential management out of application code
-- how JWT auth flows end-user identity into Vault
+- how a backend exchanges a Keycloak JWT for a Vault token, using its own configured account
 - how role-scoped credentials enforce least privilege
 - how CIBA adds explicit approval for high-impact writes
 
@@ -476,7 +476,7 @@ The backend now reads rendered credentials from the shared Vault Agent secrets v
 ./scripts/switch_connector.sh --replace-with jwt-rotation
 ```
 
-The backend authenticates to Vault using the end user’s Keycloak JWT.
+The backend gets a Keycloak JWT with its own configured account (`KEYCLOAK_USERNAME`) and exchanges it for a Vault token. It does not forward the signed-in user's JWT, so Vault sees the backend's identity, not each caller.
 
 ### 9. `jwt-roles`
 
@@ -484,7 +484,7 @@ The backend authenticates to Vault using the end user’s Keycloak JWT.
 ./scripts/switch_connector.sh --replace-with jwt-roles
 ```
 
-Vault DB roles and Postgres access are now tied to the JWT role claim.
+The backend validates the signed-in user's JWT and uses its role to choose a Vault DB role, so database access now depends on the caller. That choice is made by the application: Vault still authenticates the backend's configured account.
 
 ### 10. `jwt-ciba`
 

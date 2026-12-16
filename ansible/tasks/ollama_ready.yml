@@ -1,0 +1,13 @@
+---
+- name: Wait until both models are downloaded (the first time can take several minutes)
+  ansible.builtin.command:
+    argv: '{{ zt_compose + ["-f", zt_private + "/compose.yml", "-p", zt_project, "exec", "-T", "ollama", "ollama", "list"] }}'
+  register: ollama_models
+  until: >-
+    ollama_models.rc == 0
+    and 'llama3.2' in ollama_models.stdout
+    and 'nomic-embed-text' in ollama_models.stdout
+  retries: 180
+  delay: 5
+  changed_when: false
+  when: zt_ollama | bool

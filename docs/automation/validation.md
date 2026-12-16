@@ -64,6 +64,6 @@ The JWT examples retain a backend identity exchange plus application-side caller
 
 Selective rollback to a chosen lab is unsupported; `make reset` deletes a whole instance after explicit confirmation. Existing incompatible mounts require explicit review. Existing populated tables are preserved, and schema evolution requires a new reviewed migration. Masked database passwords use private input receipts plus live behavior checks; automatic resolve does not indiscriminately reset a rotated backend password.
 
-Boundary, OS rotation, MinIO, Ollama and LDAP admin remain in the legacy optional path and are not marked migrated or live-validated by this core lab release. Legacy scripts are retained pending the remaining portability/release gates. The original .env, recovery material and runtime are not adopted automatically.
+Ollama is an opt-in Make service (`OLLAMA=1`), checked on lab 01 and on lab 10 with a viewer and an admin. Boundary, OS rotation, MinIO and LDAP admin remain in the legacy optional path and are not marked migrated or live-validated by this core lab release. Legacy scripts are retained pending the remaining portability/release gates. The original .env, recovery material and runtime are not adopted automatically.
 
 The obsolete preliminary generated license copy was removed. No commit, push or remote deployment was performed.

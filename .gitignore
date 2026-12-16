@@ -185,3 +185,6 @@ output/*
 
 # Tracked defaults, loaded before .env
 !config/defaults.env
+
+# docker_inventory hibernation manifest (local)
+hibernate.yaml

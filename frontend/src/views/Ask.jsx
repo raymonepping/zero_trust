@@ -36,7 +36,7 @@ export default function Ask({ vault, state }) {
   return (
     <>
       <section className="vg-hero zt-hero zt-hero--compact">
-        <div className="eyebrow">Optional · Needs Ollama</div>
+        <div className="eyebrow">Optional · Start with OLLAMA=1 make up</div>
         <h1>Ask your data a question.</h1>
         <p className="zt-hero__copy">
           The model only receives rows this identity may read, currently {(vault.allowed_classifications || []).join(', ') || 'none'}.

@@ -1,0 +1,43 @@
+---
+- name: Start Ollama for the Ask view
+  when: zt_ollama | bool
+  block:
+    - name: Look for the shared model volume
+      ansible.builtin.command:
+        argv: ['{{ zt_runtime }}', volume, inspect, zt-ollama-models]
+      register: ollama_volume
+      changed_when: false
+      failed_when: false
+    - name: Create the shared model volume once
+      ansible.builtin.command:
+        argv: ['{{ zt_runtime }}', volume, create, zt-ollama-models]
+      when: ollama_volume.rc != 0
+      changed_when: true
+    - name: Start Ollama; it downloads missing models in the background
+      zt_compose:
+        argv: '{{ zt_compose }}'
+        file: '{{ zt_private }}/compose.yml'
+        project: '{{ zt_project }}'
+        services: [ollama]
+        operation: up
+
+- name: Stop Ollama when this instance no longer wants it
+  when: not (zt_ollama | bool)
+  block:
+    - name: Find a running Ollama container in this project
+      ansible.builtin.command:
+        argv:
+          - '{{ zt_runtime }}'
+          - ps
+          - -q
+          - --filter
+          - 'label=com.docker.compose.project={{ zt_project }}'
+          - --filter
+          - label=com.docker.compose.service=ollama
+      register: ollama_running
+      changed_when: false
+    - name: Stop it, keeping the shared models
+      ansible.builtin.command:
+        argv: '{{ [zt_runtime, "stop"] + ollama_running.stdout_lines }}'
+      when: ollama_running.stdout_lines | length > 0
+      changed_when: true

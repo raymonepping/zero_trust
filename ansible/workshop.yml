@@ -35,6 +35,8 @@
             project: '{{ zt_project }}'
             services: '{{ zt_selected.services | select("in", ["db", "openldap", "keycloak"]) | list }}'
             operation: up
+        - name: Start or stop the optional Ollama service
+          ansible.builtin.import_tasks: tasks/ollama.yml
         - name: Configure database
           ansible.builtin.import_tasks: tasks/database.yml
         - name: Configure identity
@@ -69,6 +71,8 @@
               ansible.builtin.import_tasks: tasks/vault.yml
         - name: Deploy selected connector and environment
           ansible.builtin.import_tasks: tasks/connector.yml
+        - name: Wait for the optional Ollama models
+          ansible.builtin.import_tasks: tasks/ollama_ready.yml
         - name: Record preparation boundary
           ansible.builtin.copy:
             dest: '{{ zt_build }}/prepared.json'

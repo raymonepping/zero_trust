@@ -71,6 +71,17 @@ def missing_inputs(root=ROOT):
     return [f"{k} ({v})" for k, v in hints.items() if not (root / k).is_file()]
 
 
+def instance_options(build, ollama=""):
+    """OLLAMA=1/0 changes the instance's choice; unset keeps the previous one."""
+    if ollama not in ["", "0", "1"]:
+        raise WorkshopError("OLLAMA must be 0 or 1")
+    path = build / "options.json"
+    options = json.loads(path.read_text()) if path.exists() else {}
+    if ollama:
+        options["ollama"] = ollama == "1"
+    return options
+
+
 def confirm_reset(instance, confirm=None):
     """A reset destroys recovery keys and learner work, so it must be deliberate."""
     if not confirm and sys.stdin.isatty():
@@ -158,7 +169,7 @@ def main(argv=None):
             "Zero Trust automation: deps doctor labs up down reset status prepare resolve verify plan drift adopt unseal check bootstrap\n"
             "Usage: make prepare LAB=03 RUNTIME=docker\n"
             "       make resolve lab 03 RUNTIME=podman\n"
-            "Options: INSTANCE=workshop PORT_BASE=18000 OVERWRITE=1\n"
+            "Options: INSTANCE=workshop PORT_BASE=18000 OVERWRITE=1 OLLAMA=1\n"
             "Start with make deps. Learner files: .build/<INSTANCE>/backend/.\n"
             "make down stops an instance and keeps its data. make reset deletes it entirely, after confirmation."
         )
@@ -253,7 +264,11 @@ def main(argv=None):
         if action == "down" and not (private / "compose.yml").exists():
             print(f"down {instance}: nothing to stop, this instance was never started.")
             return
+        options = instance_options(build, os.environ.get("OLLAMA") or "")
+        if action in ["up", "prepare", "resolve"]:
+            atomic_json(build / "options.json", options)
         config = dict(
+            zt_ollama=options.get("ollama", False),
             zt_root=str(ROOT),
             zt_build=str(build),
             zt_private=str(private),

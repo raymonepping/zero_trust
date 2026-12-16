@@ -78,13 +78,43 @@ services:
       VITE_HOST_PORT: '{{ zt_port_base + 88 }}'
     ports: ['127.0.0.1:{{ zt_port_base + 88 }}:5173']
     networks: [frontend, backend]
+{% if zt_ollama %}
+  ollama:
+    build: '{{ zt_root }}/ollama'
+    environment:
+      PULL_MODELS: llama3.2 nomic-embed-text
+    ports: ['127.0.0.1:{{ zt_port_base + 34 }}:11434']
+    volumes: [ollama-models:/root/.ollama]
+    # data reaches the backend; egress is only for downloading models.
+    networks: [data, egress]
+    deploy:
+      resources:
+        limits:
+          # The model needs about 2.7 GB while answering; freshly downloaded
+          # model files also count against the limit while they are cached.
+          memory: 6G
+    healthcheck:
+      test: [CMD, curl, -sf, http://localhost:11434/api/tags]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+{% endif %}
 networks:
   frontend: {}
   backend:
     internal: true
   data:
     internal: true
+{% if zt_ollama %}
+  egress: {}
+{% endif %}
 volumes:
+{% if zt_ollama %}
+  # Shared by every instance and created outside Compose, so make reset keeps it.
+  ollama-models:
+    external: true
+    name: zt-ollama-models
+{% endif %}
   db-data: {}
   ldap-data: {}
   ldap-config: {}

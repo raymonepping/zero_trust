@@ -267,7 +267,7 @@ export function useAsk() {
         body: JSON.stringify({ question: question.trim() }),
       });
       if (!res.ok) {
-        setError('The backend could not answer. Ask needs the optional Ollama service, which the numbered labs do not start.');
+        setError('The backend could not answer. Ask needs the optional Ollama service: start it with OLLAMA=1 make up.');
         return;
       }
       const reader = res.body.getReader();

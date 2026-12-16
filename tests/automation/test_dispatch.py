@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "automation"))
-from cli import confirm_reset, main, parse_goals, reset_instance
+from cli import confirm_reset, instance_options, main, parse_goals, reset_instance
 from common import WorkshopError, manifest
 
 
@@ -32,6 +32,18 @@ class FakeEngine:
                 return ""
             return kind + "-one"
         return ""
+
+
+class Options(unittest.TestCase):
+    def test_ollama_choice_is_remembered_until_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build = Path(tmp)
+            self.assertEqual(instance_options(build), {})
+            (build / "options.json").write_text(json.dumps(instance_options(build, "1")))
+            self.assertTrue(instance_options(build)["ollama"])
+            self.assertFalse(instance_options(build, "0")["ollama"])
+            with self.assertRaises(WorkshopError):
+                instance_options(build, "yes")
 
 
 class Reset(unittest.TestCase):

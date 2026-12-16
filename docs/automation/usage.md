@@ -66,11 +66,19 @@ Expired scoped automation credentials are repaired through private bootstrap cus
 
 `make plan LAB=NN` reports desired structural differences; `make drift LAB=NN` fails for differences as well as execution errors. These are Terraform checks only. Operational Ansible drift and behavioral outcomes need repeat-run/live verification. Local state is protected and generated outside the source root. Provider authentication comes from a private scoped token in the subprocess environment, not Terraform variables/resources.
 
+## Ollama for the Ask view
+
+Ask needs a local model, and the labs run without one. Start it with `OLLAMA=1 make up` (or add `OLLAMA=1` to `prepare` or `resolve`). The instance remembers the choice until `OLLAMA=0`, which stops the container. Ollama uses about 2.7 GB of memory while answering; the container is capped at 6 GB.
+
+The first start downloads `llama3.2` and `nomic-embed-text`, about 2.2 GB, into a volume named `zt-ollama-models`. Every instance shares it, so later instances start without a download, and `make reset` keeps it. To reclaim the space, stop the instances that use it and run `podman volume rm zt-ollama-models`. Ollama is the only service on a network with internet access, so it can download models; the lab data network stays internal. Its API is published on PORT_BASE+34 on localhost.
+
+The model only receives rows the signed-in identity may read. On lab 10, `alice` gets no clearance or salary data, and `repping` does.
+
 ## Fixtures, extensions and legacy scripts
 
 Initial schema and the tracked `data/fixtures` data (six fictional users, all four classifications) are loaded in a transaction only into empty application tables. To pick up changed fixtures or frontend source, run `make reset` or use a fresh INSTANCE: populated tables are preserved, and local images are built only when missing. Existing populated tables are preserved; missing fixtures fail setup instead of generating random data. A DB migration row records the initial schema version. Subsequent schema changes need a new reviewed migration; deleting a local receipt does not trigger data truncation.
 
-Ollama, Boundary, OS rotation, LDAP admin and MinIO remain optional through the original Compose/scripts path. The new application lab chain does not start them. Do not operate both automation and legacy script configuration against the same instance. Legacy scripts are retained until the release validation gate passes; they are not invoked by new playbooks. Labs 04 and 07 use `data/connector.lab-approle.js` and `data/connector.lab-agent-dynamic.js`; `data/connector.approle.js` and `data/connector.agent-dynamic.js` keep their original behaviour for `scripts/switch_connector.sh`.
+Boundary, OS rotation, LDAP admin and MinIO remain optional through the original Compose/scripts path. The new application lab chain does not start them. Do not operate both automation and legacy script configuration against the same instance. Legacy scripts are retained until the release validation gate passes; they are not invoked by new playbooks. Labs 04 and 07 use `data/connector.lab-approle.js` and `data/connector.lab-agent-dynamic.js`; `data/connector.approle.js` and `data/connector.agent-dynamic.js` keep their original behaviour for `scripts/switch_connector.sh`.
 
 ## Validation
 
